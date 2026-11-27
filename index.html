@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOLTBENCH LAB · 等距技术插画风电工实训台</title>
+  <link rel="stylesheet" href="styles.css?v=20261127h" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="paper-frame" aria-hidden="true"></div>
+  <div id="viewport" aria-label="3D 等距电工实训台"></div>
+
+  <!-- Top-left Editorial Lab Spec Card -->
+  <header class="lab-header-card">
+    <div class="lab-title-row">
+      <span class="lab-code">VOLTBENCH LAB · 实训台 VB-03</span>
+      <span class="pill-tag tag-idle" id="headerTag">● 待机</span>
+    </div>
+    <div class="lab-sub" id="labSub">
+      10 大实训关卡 + 22 种工业器件 · 点击右上角可切换全部课题
+    </div>
+  </header>
+
+  <div class="toast" id="toast" style="display:none"></div>
+  <div class="term-tooltip" id="termTooltip" style="display:none"></div>
+
+  <!-- Top-right Compact Toolbar -->
+  <div class="top-actions">
+    <button class="ink-btn lab-trigger" id="btnOpenLabs" title="打开 10 大实训关卡库">
+      <span class="lab-trigger-code" id="activeLabCode">LAB 04</span>
+      <span id="activeLabName">电机启保停自锁控制</span>
+      <span class="lab-trigger-arrow">▾</span>
+    </button>
+    <button class="ink-btn warn" id="btnDemoShort" title="演示火零线短路火花与空开跳闸">
+      💥 短路演示
+    </button>
+    <button class="ink-btn" id="btnResetCam" title="复位等距视角">
+      🎥 复位视角
+    </button>
+    <button class="ink-btn icon" id="btnMute" title="声音开关">
+      🔊
+    </button>
+  </div>
+
+  <!-- Dedicated Floating Multimeter Tool Panel (Upper-Right) -->
+  <aside class="ink-card dmm-panel dmm-bay" id="dmmPanel" aria-label="数字万用表工具">
+    <div class="card-head">
+      <span class="card-kicker">📟 数字万用表 · TOOL</span>
+      <div class="dmm-pills">
+        <button class="mini-badge badge-amber" id="btnDmmMode" title="切换 V~ 电压 / Ω 电阻档">V~</button>
+        <button class="mini-badge badge-idle" id="btnClearProbes" title="收回表笔" style="cursor:pointer">清表笔</button>
+      </div>
+    </div>
+    <div class="dmm-screen">
+      <div class="bay-value" id="dmmReading">0.0 V</div>
+      <div class="bay-sub dmm-sub" id="dmmProbeInfo">切左侧「测表」点端子</div>
+    </div>
+  </aside>
+
+  <!-- Left Vertical Ink Tool Rail -->
+  <aside class="tool-rail" aria-label="工具与线色">
+    <span class="rail-kicker">工具</span>
+    <div class="rail-group" id="modeGroup">
+      <button class="dock-btn active" data-mode="interact" title="左键拖动器件 / 点击操作开关、空开与接触器">
+        <span>✋</span><small>拖动</small>
+      </button>
+      <button class="dock-btn" data-mode="wire" title="点击两个铜端子拉出 3D 导线">
+        <span>🔌</span><small>接线</small>
+      </button>
+      <button class="dock-btn" data-mode="probe" title="用红黑表笔点击任意两个端子测量电压/电阻">
+        <span>📟</span><small>测表</small>
+      </button>
+      <button class="dock-btn" data-mode="cut" title="点击导线或组件即可拆除（右键导线也可删）">
+        <span>✂️</span><small>剪线</small>
+      </button>
+    </div>
+
+    <span class="ink-sep-h"></span>
+
+    <div class="color-dots" id="colorDots" title="国标线色">
+      <button class="c-dot active" data-color="live" style="--c:#e85d52" title="火线 L（红）"></button>
+      <button class="c-dot" data-color="neutral" style="--c:#4a76d4" title="零线 N（蓝）"></button>
+      <button class="c-dot" data-color="ctrl" style="--c:#f4c542" title="控制线（黄）"></button>
+      <button class="c-dot" data-color="pe" style="--c:#68b86d" title="地线 PE（绿）"></button>
+    </div>
+  </aside>
+
+  <!-- Bottom Editorial Strip: Tabbed 22-Component Library + Pure Telemetry Data Panels -->
+  <div class="bottom-strip">
+    <div class="ink-card palette-shelf-card">
+      <div class="palette-tabs" id="paletteTabs">
+        <button class="ptab active" data-cat="power">配电保护 (5)</button>
+        <button class="ptab" data-cat="relay">继电控制 (5)</button>
+        <button class="ptab" data-cat="load">负载执行 (6)</button>
+        <button class="ptab" data-cat="switch">主令开关 (6)</button>
+        <span class="card-kicker lib-hint">点击或拖上台面</span>
+      </div>
+
+      <!-- Cat 1: 配电保护 (5) -->
+      <div class="palette-items" data-cat-panel="power">
+        <button class="palette-item" draggable="true" data-type="PWR"><span class="p-ico" style="--bg:#4a76d4">⚡</span><small>220V电源</small></button>
+        <button class="palette-item" draggable="true" data-type="MCB"><span class="p-ico" style="--bg:#64748b">⏻</span><small>2P空开</small></button>
+        <button class="palette-item" draggable="true" data-type="RCD"><span class="p-ico" style="--bg:#0284c7">🛡</span><small>漏保RCD</small></button>
+        <button class="palette-item" draggable="true" data-type="FUSE"><span class="p-ico" style="--bg:#b45309">▯</span><small>熔断器FU</small></button>
+        <button class="palette-item" draggable="true" data-type="FR"><span class="p-ico" style="--bg:#d97706">🌡</span><small>热继FR</small></button>
+      </div>
+
+      <!-- Cat 2: 继电控制 (5) -->
+      <div class="palette-items" data-cat-panel="relay" style="display:none">
+        <button class="palette-item" draggable="true" data-type="KM"><span class="p-ico" style="--bg:#2b303a">⊞</span><small>接触器KM</small></button>
+        <button class="palette-item" draggable="true" data-type="KA"><span class="p-ico" style="--bg:#334155">◈</span><small>中继KA</small></button>
+        <button class="palette-item" draggable="true" data-type="KT"><span class="p-ico" style="--bg:#4f46e5">⏱</span><small>延时KT</small></button>
+        <button class="palette-item" draggable="true" data-type="SQ"><span class="p-ico" style="--bg:#0d9488">⇥</span><small>限位SQ</small></button>
+        <button class="palette-item" draggable="true" data-type="FLOAT"><span class="p-ico" style="--bg:#0284c7">💧</span><small>浮球开关</small></button>
+      </div>
+
+      <!-- Cat 3: 负载执行 (6) -->
+      <div class="palette-items" data-cat-panel="load" style="display:none">
+        <button class="palette-item" draggable="true" data-type="MOTOR"><span class="p-ico" style="--bg:#4a76d4">⚙</span><small>正反电机</small></button>
+        <button class="palette-item" draggable="true" data-type="LAMP"><span class="p-ico" style="--bg:#e5b832;color:#1c1e24">💡</span><small>照明黄灯</small></button>
+        <button class="palette-item" draggable="true" data-type="HL_G"><span class="p-ico" style="--bg:#16a34a">●</span><small>绿指示灯</small></button>
+        <button class="palette-item" draggable="true" data-type="HL_R"><span class="p-ico" style="--bg:#dc2626">●</span><small>红报警灯</small></button>
+        <button class="palette-item" draggable="true" data-type="BUZZER"><span class="p-ico" style="--bg:#e85d52">🔔</span><small>蜂鸣器</small></button>
+        <button class="palette-item" draggable="true" data-type="HEATER"><span class="p-ico" style="--bg:#c2410c">🔥</span><small>电加热管</small></button>
+      </div>
+
+      <!-- Cat 4: 主令开关 (6) -->
+      <div class="palette-items" data-cat-panel="switch" style="display:none">
+        <button class="palette-item" draggable="true" data-type="SW1"><span class="p-ico" style="--bg:#4a76d4">⊶</span><small>单控S1</small></button>
+        <button class="palette-item" draggable="true" data-type="SW2"><span class="p-ico" style="--bg:#0ea5e9">⑂</span><small>双控S2</small></button>
+        <button class="palette-item" draggable="true" data-type="SB_NC"><span class="p-ico" style="--bg:#e85d52">⏹</span><small>停止SB1</small></button>
+        <button class="palette-item" draggable="true" data-type="SB_NO"><span class="p-ico" style="--bg:#68b86d">▶</span><small>启动SB2</small></button>
+        <button class="palette-item" draggable="true" data-type="ESTOP"><span class="p-ico" style="--bg:#eab308;color:#b91c1c">🛑</span><small>急停</small></button>
+        <button class="palette-item" draggable="true" data-type="SEL3"><span class="p-ico" style="--bg:#475569">🧭</span><small>三档旋钮</small></button>
+      </div>
+    </div>
+
+    <!-- Pure Telemetry Data Panels -->
+    <div class="bay-row">
+      <div class="ink-card bay-card">
+        <div class="card-head">
+          <span class="card-kicker">BAY 01 · 电压电流</span>
+          <button class="mini-badge badge-idle" id="bayMcbTag" title="点击快捷合/分闸" style="cursor:pointer">OFF</button>
+        </div>
+        <div class="bay-value" id="bayViText">0V / 0.00A</div>
+        <div class="bay-sub" id="bayWattsSub">功率: 0 W · 空开断开</div>
+        <div class="seg-bar"><i id="bayWattsBar" style="width:0%"></i></div>
+      </div>
+
+      <div class="ink-card bay-card">
+        <div class="card-head">
+          <span class="card-kicker">BAY 02 · 转速与阻值</span>
+          <span class="mini-badge badge-idle" id="bayMotorTag">STOP</span>
+        </div>
+        <div class="bay-value" id="bayRpm">0 RPM</div>
+        <div class="bay-sub" id="bayOhmsSub">回路阻值: OL · 0 线</div>
+        <div class="seg-bar"><i id="bayRpmBar" style="width:0%"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Kapri-Lab Editorial Level Selector Board (10 Labs + Sandbox) -->
+  <div class="lab-modal-backdrop" id="labModal" style="display:none" role="dialog" aria-modal="true" aria-label="电工实训关卡库">
+    <div class="lab-modal">
+      <div class="lab-modal-head">
+        <div>
+          <div class="lab-modal-kicker">VOLTBENCH CURRICULUM · 10 大实训课题库</div>
+          <h2>选择实训关卡或进入自由搭接台</h2>
+        </div>
+        <button class="ink-btn" id="btnCloseLabs">✕ 关闭</button>
+      </div>
+
+      <div class="lab-filter-bar" id="labFilterBar">
+        <button class="lfilter active" data-filter="all">全部 (10+1)</button>
+        <button class="lfilter" data-filter="home">家装电工 (3)</button>
+        <button class="lfilter" data-filter="motor">电机控制 (3)</button>
+        <button class="lfilter" data-filter="auto">工业自动化 (3)</button>
+        <button class="lfilter" data-filter="fault">排故实战 (1)</button>
+      </div>
+
+      <div class="lab-grid" id="labGrid">
+        <!-- Populated dynamically from window.VoltPresets -->
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js?v=20261127i"></script>
+  <script src="js/simulator.js?v=20261127i"></script>
+  <script src="js/presets.js?v=20261127i"></script>
+  <script type="module" src="js/workbench3d.js?v=20261127j"></script>
+</body>
+</html>
